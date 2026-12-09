@@ -160,3 +160,85 @@ stateDiagram-v2
 
 FSM диаграмыг өгөгдсөн спецификацид үндэслэн боловсруулсан бөгөөд бүх үндсэн шилжилт, guard нөхцөл болон үл тоомсорлогдох шилжилтүүдийг тусгасан.
 
+## Хэсэг B — Шилжилтийн 100% хамралттай тест
+
+
+
+\### Шилжилтийн хүснэгт
+
+
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+
+|---|---|---|---|---|---|
+
+| 1 | Эхлэл | Constructor | n > 0 | IDLE | initialIdle |
+
+| 2 | Эхлэл | Constructor | n == 0 | SOLD\_OUT | initialSoldOut |
+
+| 3 | IDLE | insertCoin | — | READY | idleInsertCoin |
+
+| 4 | IDLE | ejectCoin | — | IDLE | idleEjectCoin |
+
+| 5 | IDLE | turnCrank | — | IDLE | idleTurnCrank |
+
+| 6 | IDLE | refill(2) | n > 0 | IDLE | idleRefill |
+
+| 7 | READY | insertCoin | — | READY | readyInsertCoin |
+
+| 8 | READY | ejectCoin | — | IDLE | readyEjectCoin |
+
+| 9 | READY | turnCrank | gumballs > 1 | IDLE | readyTurnCrankToIdle |
+
+| 10 | READY | turnCrank | gumballs == 1 | SOLD\_OUT | readyTurnCrankToSoldOut |
+
+| 11 | READY | refill(2) | n > 0 | READY | readyRefill |
+
+| 12 | SOLD\_OUT | insertCoin | — | SOLD\_OUT | soldOutInsertCoin |
+
+| 13 | SOLD\_OUT | ejectCoin | — | SOLD\_OUT | soldOutEjectCoin |
+
+| 14 | SOLD\_OUT | turnCrank | — | SOLD\_OUT | soldOutTurnCrank |
+
+| 15 | SOLD\_OUT | refill(2) | n > 0 | IDLE | soldOutRefill |
+
+| 16 | IDLE | refill(n) | n <= 0 | IDLE | invalidRefill |
+
+
+
+\### Тестийн үр дүн
+
+
+
+```text
+
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+
+BUILD SUCCESS
+
+Total time: 4.445 s
+
+```
+
+
+
+\- Үндсэн шилжилт: 13/13
+
+\- Эхлэлийн шилжилт: 2/2
+
+\- Нэмэлт буруу оролтын тест: 1
+
+\- Шилжилтийн хамралт: 100%
+
+
+
+Нотолгоо: \[results/mvn-test-B.txt](results/mvn-test-B.txt)
+
+
+
+\### Юу баталсан, юу баталж чадаагүй вэ?
+
+
+
+Бүх үндсэн шилжилтийг тестэлж, шалгасан төлөв, буцаах утга болон үлдэгдэл хүлээгдэж буй үр дүнтэй тохирч байгааг баталсан. Гэвч шилжилтийн 100% хамралт нь бүх боломжит үйлдлийн дараалал болон инвариантууд зөв байгааг бүрэн батлахгүй. Иймээс дараагийн хэсэгт bounded model checker ашиглан инвариантуудыг шалгана.
+
