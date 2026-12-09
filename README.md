@@ -1,0 +1,162 @@
+\# Лаборатори №12 — Загварт суурилсан тест ба мини model checker
+
+
+
+\*\*Хичээл:\*\* F.CSA313 — Программ хангамжийн чанарын баталгаа ба тест
+
+
+
+\*\*Оюутан:\*\* П.Пүрэвдаш
+
+
+
+\*\*Оюутны код:\*\* B232270144
+
+
+
+\## Зорилго
+
+
+
+Бохь зарагч машины төлөвийн загварыг тодорхойлж, шилжилтийн 100% хамралттай тест боловсруулах, инвариантуудыг bounded model checker ашиглан шалгах.
+
+
+
+\## Ажлын орчин
+
+
+
+\### Java version
+
+
+
+```text
+
+openjdk version "25" 2025-09-16 LTS
+
+OpenJDK Runtime Environment Temurin-25+36 (build 25+36-LTS)
+
+OpenJDK 64-Bit Server VM Temurin-25+36 (build 25+36-LTS, mixed mode, sharing)
+
+```
+
+
+
+\### Maven version
+
+
+
+```text
+
+Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+
+Maven home: C:\\Users\\pvrew\\Downloads\\apache-maven-3.9.12-bin\\apache-maven-3.9.12
+
+Java version: 25, vendor: Oracle Corporation, runtime: C:\\Program Files\\jdk-25
+
+Default locale: en\_US, platform encoding: UTF-8
+
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+```
+
+
+
+\## Хэсэг A — FSM диаграм
+
+
+
+\### Төлөвүүд
+
+
+
+\- IDLE — Зоос оруулаагүй.
+
+\- READY — Зоос оруулсан.
+
+\- SOLD\_OUT — Бохь дууссан.
+
+
+
+```mermaid
+
+stateDiagram-v2
+
+&#x20;   \[\*] --> IDLE : new GumballMachine(n) \[n > 0]
+
+&#x20;   \[\*] --> SOLD\_OUT : new GumballMachine(n) \[n == 0]
+
+
+
+&#x20;   IDLE --> READY : insertCoin / hasCoin=true (true)
+
+&#x20;   IDLE --> IDLE : ejectCoin / үл тоомсорлоно (false)
+
+&#x20;   IDLE --> IDLE : turnCrank / үл тоомсорлоно (false)
+
+&#x20;   IDLE --> IDLE : refill(n) \[n > 0] / үлдэгдэл нэмнэ (true)
+
+
+
+&#x20;   READY --> READY : insertCoin / илүү зоос буцаана (false)
+
+&#x20;   READY --> IDLE : ejectCoin / зоос буцаана (true)
+
+&#x20;   READY --> IDLE : turnCrank \[gumballs > 1] / бохь гаргана (true)
+
+&#x20;   READY --> SOLD\_OUT : turnCrank \[gumballs == 1] / бохь гаргана (true)
+
+&#x20;   READY --> READY : refill(n) \[n > 0] / үлдэгдэл нэмнэ (true)
+
+
+
+&#x20;   SOLD\_OUT --> SOLD\_OUT : insertCoin / зоос буцаана (false)
+
+&#x20;   SOLD\_OUT --> SOLD\_OUT : ejectCoin / үл тоомсорлоно (false)
+
+&#x20;   SOLD\_OUT --> SOLD\_OUT : turnCrank / үл тоомсорлоно (false)
+
+&#x20;   SOLD\_OUT --> IDLE : refill(n) \[n > 0] / үлдэгдэл нэмнэ (true)
+
+```
+
+
+
+\### Шилжилтийн тоо
+
+
+
+| Төлөв | Шилжилтийн тоо |
+
+|---|---:|
+
+| IDLE | 4 |
+
+| READY | 5 |
+
+| SOLD\_OUT | 4 |
+
+| Нийт | 13 |
+
+| Эхлэлийн шилжилт | 2 |
+
+
+
+`refill(n <= 0)` үед false буцааж, машины төлөв болон үлдэгдлийг өөрчлөхгүй.
+
+
+
+\### Инвариантууд
+
+
+
+\- I1: `gumballs >= 0`
+
+\- I2: `state == SOLD\_OUT <=> gumballs == 0`
+
+\- I3: `hasCoin == true <=> state == READY`
+
+
+
+FSM диаграмыг өгөгдсөн спецификацид үндэслэн боловсруулсан бөгөөд бүх үндсэн шилжилт, guard нөхцөл болон үл тоомсорлогдох шилжилтүүдийг тусгасан.
+
