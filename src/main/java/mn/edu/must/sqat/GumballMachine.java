@@ -60,8 +60,10 @@ public class GumballMachine {
         if (state != State.READY) return false;
         gumballs--;
         dispensed++;
-        if (gumballs > 0) {
-            hasCoin = false;
+        
+	hasCoin = false;
+	if (gumballs > 0) {
+            
             state = State.IDLE;
         } else {
             state = State.SOLD_OUT;
